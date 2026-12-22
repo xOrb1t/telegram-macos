@@ -205,7 +205,8 @@ enum WindowsFilePath {
               !parts.percentEncodedPath.lowercased().contains("%2f"),
               !parts.percentEncodedPath.lowercased().contains("%5c") else { return nil }
         var path = parts.path
-        if let host = parts.host, !host.isEmpty {
+        let localDrive = parts.host?.lowercased() == "localhost" && path.range(of: "^/[A-Za-z]:/", options: .regularExpression) != nil
+        if let host = parts.host, !host.isEmpty, !localDrive {
             path = "//" + host + path
         } else if path.hasPrefix("/"), !path.hasPrefix("//") {
             path.removeFirst()

@@ -60,6 +60,15 @@ final class WindowsFileDialogTests: XCTestCase {
         XCTAssertNil(WindowsFileDialogRequest(open: PlatformOpenPanelRequest(message: "", prompt: "a\0b"), host: .modal).okButtonLabel)
     }
 
+    func testLocalhostDriveDirectoriesStayLocal() throws {
+        let folder = try XCTUnwrap(URL(string: "file://LOCALHOST/C:/My%20Files/"))
+        let root = try XCTUnwrap(URL(string: "file://localhost/d:/"))
+        let share = try XCTUnwrap(URL(string: "file://localhost/share/Files/"))
+        XCTAssertEqual(WindowsFileDialogRequest(open: PlatformOpenPanelRequest(directoryURL: folder), host: .modal).initialDirectory, "C:\\My Files")
+        XCTAssertEqual(WindowsFileDialogRequest(save: PlatformSavePanelRequest(directoryURL: root), host: .modal).initialDirectory, "d:\\")
+        XCTAssertEqual(WindowsFileDialogRequest(open: PlatformOpenPanelRequest(directoryURL: share), host: .modal).initialDirectory, "\\\\localhost\\share\\Files")
+    }
+
     func testFiltersNormalizeExtensionsAndContentTypes() {
         let exts = WindowsFileDialogRequest(open: PlatformOpenPanelRequest(allowedFileExtensions: [".png", "JPG", "png", "*.bad", "", "mp4"]), host: .modal)
         XCTAssertEqual(exts.filters, [WindowsFileFilter(name: "*.png, *.JPG, *.mp4", pattern: "*.png;*.JPG;*.mp4")])
